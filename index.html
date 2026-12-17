@@ -618,7 +618,7 @@ function route(){
   const h=location.hash.replace(/^#\/?/,'')||'home';
   const [r,a,b]=h.split('/');
   document.querySelectorAll('#nav a').forEach(x=>x.classList.toggle('on',x.dataset.r===r));
-  const V={home:vHome,cay:vGraph,danhsach:vTree,doi:vGen,tim:vSearch,nghivan:vIssues,phaky:()=>vPhaky(a,b),sua:vEdit,duyet:()=>vDuyet(a),in:vPrint,quanhe:()=>vRel(a,b),gio:()=>vGio(a),lich:()=>vLich(a),cung:()=>vCung(a),bando:()=>vBando(a),hoatdong:()=>vHoatdong(a,b,h.split('/')[3]),nguoi:()=>vPerson(+a),suanguoi:()=>vPersonEdit(+a)};
+  const V={home:vHome,cay:vGraph,danhsach:vTree,doi:vGen,tim:vSearch,nghivan:vIssues,phaky:()=>vPhaky(a,b),sua:vEdit,duyet:()=>vDuyet(a),guidexuat:vGuiDX,in:vPrint,quanhe:()=>vRel(a,b),gio:()=>vGio(a),lich:()=>vLich(a),cung:()=>vCung(a),bando:()=>vBando(a),hoatdong:()=>vHoatdong(a,b,h.split('/')[3]),nguoi:()=>vPerson(+a),suanguoi:()=>vPersonEdit(+a)};
   {const dn=document.querySelector('#nav a[data-r=duyet]');if(dn)dn.style.display=hdShare()?'none':''}
   if(r!=='cay') window.scrollTo(0,0);
   (V[r]||vHome)(a);
@@ -1449,7 +1449,7 @@ function vEdit(){
     <p class="small muted">Khi bật chế độ sửa, trên mỗi trang người sẽ có nút <b>✎ Sửa thông tin</b>, trang Nghi vấn cho đổi trạng thái và ghi kết luận.</p></div>
    <div class="card"><h3>2. Lưu và chia sẻ thay đổi</h3>
     <p class="small">Hiện có <b>${n}</b> mục thay đổi đang lưu nháp trên máy này.</p>
-    <div class="toolbar"><button class="btn pri" onclick="exportJson()" ${n?'':'disabled'}>📤 Gửi đề xuất cho người quản trị (.json)</button></div>
+    <div class="toolbar"><button class="btn pri" onclick="exportJson()" ${n?'':'disabled'}>📤 Gửi đề xuất cho người quản trị</button></div>
     <p class="small muted" style="margin:4px 0 8px">Mọi chỉnh sửa chỉ là <b>đề xuất</b>. Người quản trị duyệt từng mục rồi mới đưa vào bản chính thức.</p>
     ${isQT()?`<div class="toolbar"><button class="btn" onclick="exportHtml()" ${n||RESTORED?'':'disabled'}>⬇ Tải bản website chính thức (.html)</button><a class="btn" href="#/duyet">🛡 Phê duyệt đề xuất</a></div>`:''}
     <div class="toolbar"><button class="btn danger" onclick="clearEdits()" ${n?'':'disabled'}>Xóa toàn bộ nháp trên máy này</button></div></div>
@@ -1459,7 +1459,7 @@ function vEdit(){
    <li>Ghi họ tên người sửa, bấm <b>✎ Bật chế độ sửa</b>.</li>
    <li>Tìm người cần sửa (Tìm kiếm hoặc bấm trên cây), bấm <b>✎ Sửa thông tin</b>: điền tên còn thiếu, năm sinh – mất, ngày giỗ, nơi ở, ghi nghi vấn, hoặc <b>thêm con, vợ/chồng</b>.</li>
    <li>Vào trang <b>⚑ Nghi vấn</b> để chuyển trạng thái (Mới → Đang xác minh → Đã xác minh hoặc Bỏ qua), ghi nguồn đối chiếu, người cần hỏi, kết quả xác minh có ngày; in "Phiếu đi xác minh" để mang theo khi đi hỏi.</li>
-   <li>Sửa xong bấm <b>📤 Gửi đề xuất</b>: máy tải về file .json nhỏ; gửi file đó qua Zalo cho người quản trị. Không cần tài khoản hay email.</li>
+   <li>Sửa xong bấm <b>📤 Gửi đề xuất</b>, ghi họ tên và nguồn hoặc người xác nhận, bấm <b>Gửi</b>. Không cần tài khoản hay email. (Dự phòng: tải file, gửi qua Zalo.)</li>
    <li><b>Người quản trị</b> vào trang <a href="#/duyet">Phê duyệt</a>, nhận file, duyệt hoặc từ chối từng mục, tải bản website chính thức và đưa lên kho GitHub.</li></ol>
    <p class="small muted" style="margin-bottom:0">Nháp lưu trong trình duyệt của máy đang dùng (nên dùng Chrome hoặc Edge trên máy tính). Mở file từ ứng dụng Zalo trên điện thoại có thể không lưu được nháp.</p></div>
   <div class="card"><h3>Thay đổi đang chờ (${n})</h3>
@@ -1494,7 +1494,7 @@ function qtChangePw(){const a=document.getElementById('qt-new').value,b=document
 // Nhận file đề xuất vào hàng chờ (chưa áp vào dữ liệu)
 function dqReceive(files){for(const file of files||[]){const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(o.app!=='giapha_tran_9734'||o.v!==1)throw 0;
   const key=(o.exportedBy||'')+'|'+(o.exportedAt||'')+'|'+dqItems(o).length;if(DQ.some(q=>q.key===key))return say('File "'+file.name+'" đã có trong hàng chờ.');
-  DQ.push({qid:'dx'+Date.now().toString(36),key,file:file.name,by:o.exportedBy||'(không ghi tên)',at:o.exportedAt||'',recv:now(),src:o,dec:{},map:{}});dqSave();toast('Đã nhận đề xuất của '+(o.exportedBy||'?'));vDuyet()}catch(e){say('File "'+file.name+'" không đúng định dạng đề xuất gia phả.')}};r.readAsText(file)}}
+  DQ.push({qid:'dx'+Date.now().toString(36),key,file:file.name,by:o.exportedBy||'(không ghi tên)',at:o.exportedAt||'',recv:now(),gui:o.gui||null,src:o,dec:{},map:{},ly:{}});dqSave();toast('Đã nhận đề xuất của '+(o.exportedBy||'?'));vDuyet()}catch(e){say('File "'+file.name+'" không đúng định dạng đề xuất gia phả.')}};r.readAsText(file)}}
 function dqItems(o){const it=[];const pn=id=>{const p=P[id]||(o.added||{})[id];return p?nm(p)||p.name||('#'+id):('#'+id)};
  for(const [id,f] of Object.entries(o.people||{}))for(const k of Object.keys(f)){if(k==='placeholder')continue;it.push({k:'p:'+id+':'+k,t:'Sửa thông tin',who:pn(id),pid:id,f:k})}
  for(const [id,v] of Object.entries(o.added||{}))it.push({k:'a:'+id,t:'Thêm người',who:v.name||'(chưa rõ tên)',pid:id});
@@ -1527,15 +1527,63 @@ function dqApply(q,it){const o=q.src,[t,id,f]=it.k.split(':');const M=q.map;cons
  if(t==='h'){ED.hd=ED.hd||{};ED.hd[id]=clone(o.hd[id]);return ''}
  if(t==='k'){ED.pk=ED.pk||{};ED.pk[id]=Object.assign(ED.pk[id]||{},clone(o.pk[id]));return ''}
  return 'Không nhận ra loại mục.'}
-async function dqDecide(qid,k,ok,silent){if(!isQT())return say('Cần đăng nhập quản trị.');const q=DQ.find(x=>x.qid===qid);if(!q)return;const it=dqItems(q.src).find(x=>x.k===k);if(!it||q.dec[k])return;
+async function dqDecide(qid,k,ok,silent,ly){if(!isQT())return say('Cần đăng nhập quản trị.');const q=DQ.find(x=>x.qid===qid);if(!q)return;const it=dqItems(q.src).find(x=>x.k===k);if(!it||q.dec[k])return;
  if(ok){const err=dqApply(q,it);if(err){if(!silent)say(err);return false}}
- q.dec[k]=ok?'ok':'no';logChange(`${ok?'Duyệt':'Từ chối'} đề xuất của ${q.by}: ${it.t} – ${it.who}${it.f?' ('+fieldName(it.f)+')':''}`);
- if(!silent){saveEdits();dqSave();build();vDuyet(qid)}return true}
+ else if(ly===undefined&&!silent){ly=prompt('Lý do từ chối (không bắt buộc):','');if(ly===null)return false}
+ q.ly=q.ly||{};if(!ok&&ly)q.ly[k]=String(ly).trim();
+ q.dec[k]=ok?'ok':'no';logChange(`${ok?'Duyệt':'Từ chối'} đề xuất của ${q.by}: ${it.t} – ${it.who}${it.f?' ('+fieldName(it.f)+')':''}${!ok&&ly?' – Lý do: '+String(ly).trim():''}`);
+ if(!silent){saveEdits();dqSave();build();vDuyet(qid);gopyDone(q)}return true}
 async function dqAll(qid,ok){const q=DQ.find(x=>x.qid===qid);if(!q)return;const left=dqItems(q.src).filter(it=>!q.dec[it.k]);if(!left.length)return;
- if(!await ask(`${ok?'Duyệt':'Từ chối'} tất cả ${left.length} mục còn lại của ${q.by}?`))return;
- for(let pass=0;pass<3;pass++)for(const it of left)if(!q.dec[it.k])await dqDecide(qid,it.k,ok,true);
- const sot=left.filter(it=>!q.dec[it.k]).length;saveEdits();dqSave();build();vDuyet(qid);if(sot)say(sot+' mục chưa duyệt được vì phụ thuộc mục khác, xem từng mục.')}
-async function dqDrop(qid){const q=DQ.find(x=>x.qid===qid);if(!q)return;if(!await ask('Bỏ đề xuất của '+q.by+' khỏi hàng chờ? (Các mục đã duyệt vẫn giữ.)'))return;DQ=DQ.filter(x=>x.qid!==qid);dqSave();vDuyet()}
+ let ly='';if(ok){if(!await ask(`Duyệt tất cả ${left.length} mục còn lại của ${q.by}?`))return}else{ly=prompt(`Từ chối tất cả ${left.length} mục còn lại của ${q.by}.\nLý do (không bắt buộc):`,'');if(ly===null)return}
+ for(let pass=0;pass<3;pass++)for(const it of left)if(!q.dec[it.k])await dqDecide(qid,it.k,ok,true,ly);
+ const sot=left.filter(it=>!q.dec[it.k]).length;saveEdits();dqSave();build();vDuyet(qid);gopyDone(q);if(sot)say(sot+' mục chưa duyệt được vì phụ thuộc mục khác, xem từng mục.')}
+async function dqDrop(qid){const q=DQ.find(x=>x.qid===qid);if(!q)return;const xong=dqItems(q.src).every(i=>q.dec[i.k]);
+ if(!await ask(xong?'Bỏ đề xuất đã xử lý xong của '+q.by+' khỏi danh sách?':'Xóa đề xuất của '+q.by+'? Dùng khi đề xuất sai hoặc bị phá. Các mục đã duyệt trước đó vẫn giữ.'+(q.ma?' File đề xuất trên Google cũng bị xóa (vào Thùng rác của Drive).':'')))return;
+ if(q.ma&&!xong){let ly=prompt('Lý do xóa (không bắt buộc):','');try{await gopyCall({lenh:'tt',ma:q.ma,st:'xoa',gc:ly||''})}catch(e){say('Đã bỏ khỏi hàng chờ trên máy, nhưng chưa báo được lên Google: '+e.message)}logChange('Xóa đề xuất '+q.ma+' của '+q.by+(ly?' – Lý do: '+ly:''))}
+ DQ=DQ.filter(x=>x.qid!==qid);dqSave();saveEdits();vDuyet()}
+// ===== GỬI ĐỀ XUẤT THẲNG VỀ GOOGLE CỦA NGƯỜI QUẢN TRỊ =====
+function gopyUrl(){return (D.meta&&D.meta.gopy)||uiGet('gopyUrl','')}
+function dxPayload(gui){return Object.assign({app:'giapha_tran_9734',v:1,exportedBy:(gui&&gui.ten)||uiGet('editor',''),exportedAt:now()},clone(ED),{photos:phExtra()},gui?{gui}:{})}
+function dxTomtat(o){const it=dqItems(o);return it.slice(0,12).map(x=>x.t+': '+x.who+(x.f?' ('+fieldName(x.f)+')':'')).join('; ')+(it.length>12?'; … (+'+(it.length-12)+' mục)':'')}
+function vGuiDX(){const n=changeCount();const o=dxPayload();const its=dqItems(o);const u=gopyUrl();
+ $app.innerHTML=`<h2>📤 Gửi đề xuất cho người quản trị</h2>
+ ${!n?'<div class="card"><p>Chưa có thay đổi nào. Bấm <b>Chỉnh sửa</b>, bật chế độ sửa, sửa thông tin rồi quay lại đây.</p><a class="btn" href="#/sua">Mở phân hệ chỉnh sửa</a></div>':`
+ <div class="grid2"><div class="card"><h3>Người gửi</h3><div class="form">
+  <label>Họ tên người đề xuất *</label><input id="dx-ten" value="${esc(uiGet('editor',''))}" placeholder="VD: Trần Văn Tỵ">
+  <label>Nguồn thông tin hoặc người xác nhận *</label><textarea id="dx-nguon" rows="3" placeholder="VD: theo bia mộ; hỏi bác Trần Văn Thảnh ngày 20/12/2026; sổ hộ khẩu…">${esc(uiGet('dxNguon',''))}</textarea>
+  <label>Số điện thoại hoặc Zalo (không bắt buộc, chỉ người quản trị thấy)</label><input id="dx-lh" value="${esc(uiGet('dxLh',''))}">
+  <label>Lời nhắn (không bắt buộc)</label><textarea id="dx-nhan" rows="2"></textarea>
+  <input id="dx-web" style="display:none" tabindex="-1" autocomplete="off"></div>
+  <div class="toolbar" style="margin-top:12px">${u?'<button class="btn pri" id="dx-btn" onclick="dxSend()">📤 Gửi cho người quản trị</button>':''}<button class="btn" onclick="dxFile()">⬇ Tải file để gửi qua Zalo</button></div>
+  <p class="small muted">${u?'Bấm <b>Gửi</b> là xong, người quản trị nhận được thông báo ngay. Nếu máy báo lỗi mạng, bấm <b>Tải file</b> rồi gửi file qua Zalo.':'Trang này chưa nối với hộp thư đề xuất. Hãy tải file và gửi qua Zalo cho người quản trị.'} Đề xuất chỉ được đưa vào gia phả sau khi người quản trị kiểm tra và duyệt.</p></div>
+ <div class="card"><h3>Nội dung đề xuất (${its.length} mục)</h3><ul class="small" style="margin:0;padding-left:18px">${its.map(x=>`<li>${esc(x.t)}: <b>${esc(x.who)}</b>${x.f?' – '+esc(fieldName(x.f)):''}</li>`).join('')}</ul></div></div>`}`}
+function dxGui(){const g={ten:document.getElementById('dx-ten').value.trim(),nguon:document.getElementById('dx-nguon').value.trim(),lienhe:document.getElementById('dx-lh').value.trim(),nhan:document.getElementById('dx-nhan').value.trim()};
+ if(!g.ten){say('Hãy ghi họ tên người đề xuất.');return null}if(!g.nguon){say('Hãy ghi nguồn thông tin hoặc người xác nhận, để người quản trị kiểm tra trước khi duyệt.');return null}
+ uiSet('editor',g.ten);uiSet('dxNguon',g.nguon);uiSet('dxLh',g.lienhe);return g}
+function dxFile(){const g=dxGui();if(!g)return;const o=dxPayload(g);o.gui.tomtat=dxTomtat(o);const tn=g.ten.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_');
+ dl(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),`De_xuat_gia_pha_${tn}_${stamp()}.json`);say('Đã tải file đề xuất về máy. Hãy gửi file này qua Zalo cho người quản trị gia phả.')}
+async function dxSend(){const g=dxGui();if(!g)return;const u=gopyUrl();if(!u)return dxFile();const o=dxPayload(g);o.gui.tomtat=dxTomtat(o);o.web=document.getElementById('dx-web').value;
+ const b=document.getElementById('dx-btn');b.disabled=true;b.textContent='Đang gửi…';let r=null;
+ try{const res=await fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});r=await res.json()}catch(e){r=null}
+ b.disabled=false;b.textContent='📤 Gửi cho người quản trị';
+ if(!r){say('Không gửi được (mạng yếu hoặc máy chặn). Hãy bấm "Tải file để gửi qua Zalo".');return}
+ if(!r.ok){say('Chưa gửi được: '+(r.loi||'lỗi không rõ'));return}
+ ED.log.push({at:now(),by:g.ten,what:'Đã gửi đề xuất '+r.ma+' cho người quản trị'});saveEdits();
+ if(await ask(`Đã gửi xong (mã ${r.ma}). Người quản trị sẽ kiểm tra và duyệt.\n\nBấm OK để xóa bản nháp trên máy này, tránh lần sau gửi trùng. Bấm Hủy nếu muốn giữ lại để sửa tiếp.`)){ED={v:1,people:{},added:{},removed:[],issues:{},newIssues:[],log:[],hd:{},pk:{}};dropRestored();phClear();saveEdits();build()}
+ location.hash='#/home'}
+// phía người quản trị
+async function gopyCall(p){const u=gopyUrl(),k=uiGet('gopyKey','');if(!u||!k)throw new Error('Chưa nhập địa chỉ hộp thư hoặc mã quản trị.');const qs=new URLSearchParams(Object.assign({ma_qt:k},p)).toString();
+ const r=await(await fetch(u+(u.includes('?')?'&':'?')+qs)).json();if(!r.ok)throw new Error(r.loi||'lỗi');return r}
+async function gopyPull(){const b=document.getElementById('gp-btn');if(b){b.disabled=true;b.textContent='Đang tải…'}let c=0;
+ try{const r=await gopyCall({lenh:'ds'});for(const x of r.ds){if(DQ.some(q=>q.ma===x.ma))continue;const f=await gopyCall({lenh:'lay',ma:x.ma});const o=JSON.parse(f.noidung);
+   DQ.push({qid:'g'+x.ma,ma:x.ma,key:x.ma,file:'Google '+x.ma,by:x.ten||o.exportedBy||'?',at:o.exportedAt||'',recv:now(),gui:o.gui||{ten:x.ten,nguon:x.nguon,lienhe:x.lienhe,nhan:x.nhan},src:o,dec:{},map:{},ly:{}});c++}
+  dqSave();toast(c?`Đã tải ${c} đề xuất mới`:'Không có đề xuất mới')}catch(e){say('Không tải được đề xuất từ Google: '+e.message)}vDuyet()}
+function gopySet(){const u=document.getElementById('gp-url').value.trim(),k=document.getElementById('gp-key').value.trim();
+ if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return say('Địa chỉ phải có dạng https://script.google.com/macros/s/…/exec');
+ uiSet('gopyUrl',u);uiSet('gopyKey',k);D.meta.gopy=u||undefined;BASE.meta.gopy=u||undefined;toast('Đã lưu. Tải bản website chính thức và bản chia sẻ để nút Gửi có trong bản của bà con.');vDuyet()}
+async function gopyDone(q){if(!q.ma||q.daBao)return;const its=dqItems(q.src);if(its.some(i=>!q.dec[i.k]))return;const ok=its.filter(i=>q.dec[i.k]==='ok').length;
+ try{await gopyCall({lenh:'tt',ma:q.ma,st:'xong',gc:`Duyệt ${ok}, từ chối ${its.length-ok}`+Object.values(q.ly||{}).filter(Boolean).map(x=>'; '+x).join('')});q.daBao=true;dqSave()}catch(e){}}
+
 function vDuyet(qid){
  if(hdShare()){$app.innerHTML=`<h2>🛡 Phê duyệt chỉnh sửa</h2><div class="card"><p>Đây là <b>bản chia sẻ</b>. Bà con vẫn góp ý được: bấm <b>Chỉnh sửa</b>, sửa xong bấm <b>📤 Gửi đề xuất</b> rồi gửi file qua Zalo cho người quản trị gia phả. Việc duyệt làm trên bản chính của người quản trị.</p></div>`;return}
  if(!isQT()){$app.innerHTML=`<h2>🛡 Phê duyệt chỉnh sửa</h2><div class="card" style="max-width:520px"><h3>${qtHash()?'Đăng nhập người quản trị':'Đặt mật khẩu người quản trị (lần đầu)'}</h3>
@@ -1545,25 +1593,29 @@ function vDuyet(qid){
  const q=qid&&DQ.find(x=>x.qid===qid);
  if(q){const its=dqItems(q.src),ok=its.filter(i=>q.dec[i.k]==='ok').length,no=its.filter(i=>q.dec[i.k]==='no').length;
   $app.innerHTML=`<h2>🛡 Đề xuất của ${esc(q.by)}</h2><p class="small muted">Gửi lúc ${esc(q.at)} · nhận lúc ${esc(q.recv)} · file ${esc(q.file)} · ${its.length} mục: ${ok} đã duyệt, ${no} từ chối, ${its.length-ok-no} chờ.</p>
+  ${q.gui?`<div class="alert small"><b>Nguồn / người xác nhận:</b> ${esc(q.gui.nguon||'(không ghi)')}${q.gui.lienhe?'<br><b>Liên hệ:</b> '+esc(q.gui.lienhe):''}${q.gui.nhan?'<br><b>Lời nhắn:</b> '+esc(q.gui.nhan):''}</div>`:'<div class="alert small">Đề xuất này không ghi nguồn xác nhận. Hãy hỏi lại người gửi trước khi duyệt.</div>'}
   <div class="toolbar"><a class="btn" href="#/duyet">← Hàng chờ</a><button class="btn pri" onclick="dqAll('${q.qid}',true)">✔ Duyệt tất cả mục còn lại</button><button class="btn danger" onclick="dqAll('${q.qid}',false)">✖ Từ chối tất cả mục còn lại</button></div>
   <div class="card"><table><tr><th style="width:150px">Loại</th><th style="width:200px">Người / mục</th><th>Nội dung đề xuất</th><th style="width:170px">Quyết định</th></tr>
-  ${its.map(it=>{const d=q.dec[it.k];return `<tr><td class="small">${esc(it.t)}</td><td class="small">${it.pid&&P[q.map[it.pid]||it.pid]?link(q.map[it.pid]||it.pid):esc(it.who)}</td><td>${dqDetail(q,it)}</td><td>${d==='ok'?'<span class="tag t-ok">Đã duyệt</span>':d==='no'?'<span class="tag">Từ chối</span>':`<button class="btn pri" style="padding:3px 10px" onclick="dqDecide('${q.qid}','${it.k}',true)">✔ Duyệt</button> <button class="btn" style="padding:3px 10px" onclick="dqDecide('${q.qid}','${it.k}',false)">✖</button>`}</td></tr>`}).join('')}</table></div>
+  ${its.map(it=>{const d=q.dec[it.k];return `<tr><td class="small">${esc(it.t)}</td><td class="small">${it.pid&&P[q.map[it.pid]||it.pid]?link(q.map[it.pid]||it.pid):esc(it.who)}</td><td>${dqDetail(q,it)}</td><td>${d==='ok'?'<span class="tag t-ok">Đã duyệt</span>':d==='no'?'<span class="tag">Từ chối</span>'+((q.ly||{})[it.k]?'<div class="small muted">'+esc(q.ly[it.k])+'</div>':''):`<button class="btn pri" style="padding:3px 10px" onclick="dqDecide('${q.qid}','${it.k}',true)">✔ Duyệt</button> <button class="btn" style="padding:3px 10px" onclick="dqDecide('${q.qid}','${it.k}',false)">✖</button>`}</td></tr>`}).join('')}</table></div>
   ${(q.src.log||[]).length?`<div class="card"><h3>Nhật ký của người đề xuất</h3><table>${q.src.log.map(l=>`<tr><td class="small" style="width:150px">${esc(l.at)}</td><td class="small">${esc(l.what)}</td></tr>`).join('')}</table></div>`:''}`;return}
  const n=changeCount();
  $app.innerHTML=`<h2>🛡 Phê duyệt chỉnh sửa</h2>
- <div class="grid2"><div class="card"><h3>1. Nhận đề xuất</h3><p class="small">Bà con gửi file <b>Đề xuất…json</b> qua Zalo. Lưu file về máy rồi bấm nút dưới (chọn được nhiều file). File chỉ vào <b>hàng chờ</b>, chưa thay đổi gia phả.</p>
-  <label class="btn pri">⬆ Nhận file đề xuất<input type="file" multiple accept=".json,application/json" style="display:none" onchange="dqReceive(this.files)"></label></div>
+ <div class="grid2"><div class="card"><h3>1. Nhận đề xuất</h3>${gopyUrl()&&uiGet('gopyKey','')?`<p class="small">Đề xuất bà con bấm <b>Gửi</b> nằm trên Google của anh (có email báo).</p><button class="btn pri" id="gp-btn" onclick="gopyPull()">⬇ Tải đề xuất từ Google</button>`:'<p class="small">Chưa nối hộp thư Google (xem thẻ <b>Kết nối Google</b> bên dưới).</p>'}<p class="small" style="margin-top:10px">Hoặc bà con gửi file <b>Đề xuất…json</b> qua Zalo. Lưu file về máy rồi bấm nút dưới (chọn được nhiều file). File chỉ vào <b>hàng chờ</b>, chưa thay đổi gia phả.</p>
+  <label class="btn">⬆ Nhận file đề xuất (Zalo)<input type="file" multiple accept=".json,application/json" style="display:none" onchange="dqReceive(this.files)"></label></div>
  <div class="card"><h3>2. Lưu bản chính thức</h3><p class="small">Đã duyệt và đang chờ lưu: <b>${n}</b> mục. Bấm tải bản website, mở kiểm tra, rồi đưa file lên kho GitHub (thay file <code>index.html</code>). Chỉ khi đó thay đổi mới thành chính thức.</p>
   <div class="toolbar"><button class="btn pri" onclick="exportHtml()" ${n||RESTORED?'':'disabled'}>⬇ Tải bản website chính thức (.html)</button><button class="btn" onclick="exportHtml(true)">⬇ Bản chia sẻ cho bà con</button></div></div></div>
- <div class="card"><h3>Hàng chờ duyệt (${DQ.length})</h3>${DQ.length?`<table><tr><th>Người đề xuất</th><th>Gửi lúc</th><th>Số mục</th><th>Tình trạng</th><th></th></tr>${DQ.map(q=>{const its=dqItems(q.src),dn=its.filter(i=>q.dec[i.k]).length;return `<tr><td><a href="#/duyet/${q.qid}">${esc(q.by)}</a></td><td class="small">${esc(q.at)}</td><td>${its.length}</td><td>${dn===its.length?'<span class="tag t-ok">Đã xử lý xong</span>':`<span class="tag">Còn ${its.length-dn} mục chờ</span>`}</td><td><a class="btn" style="padding:3px 10px" href="#/duyet/${q.qid}">Xem, duyệt</a> <button class="btn" style="padding:3px 10px" onclick="dqDrop('${q.qid}')">Bỏ khỏi hàng chờ</button></td></tr>`}).join('')}</table>`:'<p class="muted small">Chưa có đề xuất nào.</p>'}</div>
- <div class="card"><h3>Quy trình</h3><ol class="small" style="margin:0;padding-left:20px"><li>Bà con mở website (không cần tài khoản, không cần email), bấm <b>Chỉnh sửa</b>, ghi tên mình, sửa thông tin.</li><li>Sửa xong bấm <b>📤 Gửi đề xuất</b>: máy tải về một file nhỏ; gửi file đó qua Zalo cho người quản trị.</li><li>Người quản trị vào trang này, <b>Nhận file đề xuất</b>, xem từng mục (giá trị hiện tại và giá trị đề xuất), bấm <b>Duyệt</b> hoặc <b>Từ chối</b>.</li><li>Tải <b>bản website chính thức</b>, đưa lên kho GitHub. Mọi lần duyệt, từ chối đều ghi vào nhật ký thay đổi.</li></ol></div>
+ <div class="card"><h3>Hàng chờ duyệt (${DQ.length})</h3>${DQ.length?`<table><tr><th>Người đề xuất</th><th>Gửi lúc</th><th>Số mục</th><th>Tình trạng</th><th></th></tr>${DQ.map(q=>{const its=dqItems(q.src),dn=its.filter(i=>q.dec[i.k]).length;return `<tr><td><a href="#/duyet/${q.qid}">${esc(q.by)}</a></td><td class="small">${esc(q.at)}</td><td>${its.length}</td><td>${dn===its.length?'<span class="tag t-ok">Đã xử lý xong</span>':`<span class="tag">Còn ${its.length-dn} mục chờ</span>`}</td><td><a class="btn" style="padding:3px 10px" href="#/duyet/${q.qid}">Xem, duyệt</a> <button class="btn danger" style="padding:3px 10px" onclick="dqDrop('${q.qid}')">${dn===its.length?'Bỏ khỏi danh sách':'🗑 Xóa đề xuất'}</button></td></tr>`}).join('')}</table>`:'<p class="muted small">Chưa có đề xuất nào.</p>'}</div>
+ <div class="card"><h3>Quy trình</h3><ol class="small" style="margin:0;padding-left:20px"><li>Bà con mở website (không cần tài khoản, không cần email), bấm <b>Chỉnh sửa</b>, ghi tên mình, sửa thông tin.</li><li>Sửa xong bấm <b>📤 Gửi đề xuất</b>, ghi họ tên và <b>nguồn hoặc người xác nhận</b>, bấm <b>Gửi</b>. Người quản trị nhận email báo. (Dự phòng: tải file gửi qua Zalo.)</li><li>Người quản trị vào trang này, <b>Tải đề xuất từ Google</b> hoặc nhận file Zalo, xem từng mục (giá trị hiện tại và giá trị đề xuất), bấm <b>Duyệt</b> hoặc <b>Từ chối</b> (ghi lý do). Đề xuất sai hoặc bị phá: bấm <b>🗑 Xóa đề xuất</b>.</li><li>Tải <b>bản website chính thức</b>, đưa lên kho GitHub. Mọi lần duyệt, từ chối đều ghi vào nhật ký thay đổi.</li></ol></div>
+ <div class="card"><h3>Kết nối Google (hộp thư đề xuất)</h3><p class="small">Làm một lần theo hướng dẫn <i>HUONG_DAN_GOOGLE.md</i> trong kho GitHub. Địa chỉ ứng dụng web được ghi vào website để bà con gửi; <b>mã quản trị</b> chỉ lưu trên máy này, không bao giờ đưa vào website.</p>
+  <div class="form"><label>Địa chỉ ứng dụng web (…/exec)</label><input id="gp-url" value="${esc(gopyUrl())}" placeholder="https://script.google.com/macros/s/…/exec"><label>Mã quản trị</label><input id="gp-key" type="password" value="${esc(uiGet('gopyKey',''))}"></div>
+  <div class="toolbar" style="margin-top:10px"><button class="btn" onclick="gopySet()">Lưu kết nối</button></div></div>
  <div class="card" style="max-width:520px"><h3>Tài khoản quản trị</h3><div class="form"><label>Mật khẩu mới</label><input id="qt-new" type="password"><label>Nhập lại</label><input id="qt-new2" type="password"></div>
   <div class="toolbar" style="margin-top:10px"><button class="btn" onclick="qtChangePw()">Đổi mật khẩu</button><button class="btn" onclick="qtLogout()">Đăng xuất quản trị</button></div></div>`}
 
 function undoRemove(id){ED.removed=(ED.removed||[]).filter(x=>x!==id);logChange('Khôi phục người '+id);saveEdits();build();vEdit()}
 function fieldName(k){return {name:'Họ tên',gender:'Giới tính',status:'Tình trạng',birth:'Năm sinh',death:'Năm mất',gio:'Ngày giỗ',place:'Nơi ở',extra:'Thông tin bổ sung',refs:'Nguồn tư liệu',mo:'Mộ phần',mo_td:'Tọa độ mộ',photos:'Ảnh',notes:'Ghi chép',query:'Nghi vấn riêng',verified:'Xác minh'}[k]||k}
 function stamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`}
-function exportJson(){if(!changeCount())return say('Chưa có thay đổi nào để gửi.');if(!uiGet('editor',''))return say('Hãy ghi họ tên người sửa ở trang Chỉnh sửa trước khi gửi đề xuất, để người quản trị biết ai đề xuất.').then(()=>location.hash='#/sua');const o=Object.assign({app:'giapha_tran_9734',exportedBy:uiGet('editor',''),exportedAt:now()},ED,{photos:phExtra()});const tn=uiGet('editor','').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_');dl(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),`De_xuat_gia_pha_${tn}_${stamp()}.json`);say('Đã tải file đề xuất về máy. Hãy gửi file này qua Zalo cho người quản trị gia phả. Khi được duyệt, thay đổi sẽ có trong bản chính thức.')}
+function exportJson(){location.hash='#/guidexuat';return;if(!changeCount())return say('Chưa có thay đổi nào để gửi.');if(!uiGet('editor',''))return say('Hãy ghi họ tên người sửa ở trang Chỉnh sửa trước khi gửi đề xuất, để người quản trị biết ai đề xuất.').then(()=>location.hash='#/sua');const o=Object.assign({app:'giapha_tran_9734',exportedBy:uiGet('editor',''),exportedAt:now()},ED,{photos:phExtra()});const tn=uiGet('editor','').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'_');dl(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),`De_xuat_gia_pha_${tn}_${stamp()}.json`);say('Đã tải file đề xuất về máy. Hãy gửi file này qua Zalo cho người quản trị gia phả. Khi được duyệt, thay đổi sẽ có trong bản chính thức.')}
 // ======== SAO LƯU VÀ KHÔI PHỤC TOÀN BỘ ========
 function uiAll(){try{return JSON.parse(localStorage.getItem(LS_UI)||'{}')||{}}catch(e){return {}}}
 function bkStamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}h${z(d.getMinutes())}`}
